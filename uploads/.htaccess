@@ -1,0 +1,4 @@
+# Uploaded food photos live here. Never execute anything from this folder.
+<FilesMatch "\.(php|phtml|php\d|pl|py|cgi|sh|htaccess)$">
+    Require all denied
+</FilesMatch>
