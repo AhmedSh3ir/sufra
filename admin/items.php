@@ -4,7 +4,7 @@ require_once __DIR__ . '/../includes/functions.php';
 require_admin();
 
 $admin_active = 'items';
-$queryString = $_SERVER['QUERY_STRING'];
+$queryString = isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $action = post('action');
