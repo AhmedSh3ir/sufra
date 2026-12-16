@@ -86,18 +86,17 @@ $adminNav = array(
     <aside class="admin-side">
         <div class="small text-secondary mb-2 px-2"><?= t('Management', 'الإدارة') ?></div>
         <ul class="nav flex-column gap-1">
-            <?php foreach ($adminNav as $item): ?>
-                <li class="nav-item">
-                    <a class="nav-link <?= $admin_active == $item['key'] ? 'active' : '' ?>" href="<?= e(url($item['url'])) ?>">
-                        <i class="bi <?= e($item['icon']) ?>"></i>
-                        <span><?= e(is_ar() ? $item['ar'] : $item['en']) ?></span>
-                        <?php if (!empty($item['badge'])): ?>
-                            <span class="badge rounded-pill <?= $admin_active == $item['key'] ? 'text-bg-light' : 'text-bg-danger' ?> ms-auto"><?= (int)$item['badge'] ?></span>
-                        <?php endif; ?>
-                    </a>
-                </li>
-            <?php endforeach; ?>
-        </ul>
+<?php foreach ($adminNav as $navItem): ?>
+    <li class="nav-item">
+        <a class="nav-link <?= $admin_active == $navItem['key'] ? 'active' : '' ?>" href="<?= e(url($navItem['url'])) ?>">
+            <i class="bi <?= e($navItem['icon']) ?>"></i>
+            <span><?= e(is_ar() ? $navItem['ar'] : $navItem['en']) ?></span>
+            <?php if (!empty($navItem['badge'])): ?>
+                <span class="badge rounded-pill <?= $admin_active == $navItem['key'] ? 'text-bg-light' : 'text-bg-danger' ?> ms-auto"><?= (int)$navItem['badge'] ?></span>
+            <?php endif; ?>
+        </a>
+    </li>
+<?php endforeach; ?>        </ul>
         <hr>
         <div class="px-2 small text-secondary">
             <div class="mb-1"><i class="bi bi-person-circle me-1"></i><?= e($me['name']) ?></div>
