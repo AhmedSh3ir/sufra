@@ -1,4 +1,5 @@
 <?php
+
 /** صفحة إنشاء حساب */
 require_once __DIR__ . '/includes/functions.php';
 
@@ -48,10 +49,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 
     if (!$errors) {
-        $sql = "INSERT INTO users (name, email, phone, password, role) VALUES (
+        $sql = "INSERT INTO users (name, email, phone, password_hash, role) VALUES (
                     '" . esc($form['name']) . "',
                     '" . esc(strtolower($form['email'])) . "',
-                    '" . esc(clean_phone($form['phone'])) . "',
+                    '" . esc(password_hash($password, PASSWORD_DEFAULT)) . "',
                     '" . esc($password) . "',
                     'customer')";
 

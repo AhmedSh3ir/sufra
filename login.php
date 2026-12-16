@@ -1,4 +1,5 @@
 <?php
+
 /** صفحة تسجيل الدخول */
 require_once __DIR__ . '/includes/functions.php';
 
@@ -20,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $result = mysqli_query($conn, "SELECT * FROM users WHERE email = '$safeEmail' LIMIT 1");
         $user = mysqli_fetch_assoc($result);
 
-        if ($user && $user['password'] == $password) {
+        if ($user && password_verify($password, $user['password_hash'])) {
             login_user($user);
             flash('success', t('Welcome back,', 'نورت يا') . ' ' . explode(' ', $user['name'])[0] . '!');
 

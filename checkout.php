@@ -5,6 +5,10 @@
  */
 require_once __DIR__ . '/includes/functions.php';
 require_login();
+if (setting('restaurant_open', '1') != '1') {
+    flash('warning', t('We are closed right now.', 'المطعم مقفول دلوقتي.'));
+    redirect('menu.php');
+}
 
 $me     = current_user();
 $totals = cart_totals();

@@ -1,4 +1,5 @@
 <?php
+
 /** لوحة العميل: بياناتي، الباسورد، آخر الطلبات */
 require_once __DIR__ . '/../includes/functions.php';
 require_login();
@@ -38,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $new     = post('new_password');
         $confirm = post('new_password_confirm');
 
-        if ($me['password'] != $current) {
+        if (!password_verify($current, $me['password_hash'])) {
             $errors['current_password'] = t('The current password is wrong.', 'الباسورد الحالي غلط.');
         }
         if (strlen($new) < 6) {
@@ -49,16 +50,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
 
         if (!$errors) {
-            mysqli_query($conn, "UPDATE users SET password = '" . esc($new) . "' WHERE id = " . (int)$me['id']);
+            mysqli_query($conn, "UPDATE users SET password_hash = '" . esc(password_hash($new, PASSWORD_DEFAULT)) . "' WHERE id = " . (int)$me['id']);
             flash('success', t('Your password was changed.', 'الباسورد اتغير.'));
             redirect('account/index.php');
         }
     }
 }
 
-$stats = mysqli_fetch_assoc(mysqli_query($conn,
+$stats = mysqli_fetch_assoc(mysqli_query(
+    $conn,
     "SELECT COUNT(*) AS orders_count, COALESCE(SUM(total), 0) AS spent
-     FROM orders WHERE user_id = " . (int)$me['id'] . " AND status <> 'cancelled'"));
+     FROM orders WHERE user_id = " . (int)$me['id'] . " AND status <> 'cancelled'"
+));
 
 $recent = array();
 $result = mysqli_query($conn, "SELECT * FROM orders WHERE user_id = " . (int)$me['id'] . " ORDER BY id DESC LIMIT 4");
@@ -118,26 +121,30 @@ include __DIR__ . '/../includes/header.php';
                     </div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead><tr>
-                                <th><?= t('Order', 'الطلب') ?></th>
-                                <th><?= t('Date', 'التاريخ') ?></th>
-                                <th><?= t('Status', 'الحالة') ?></th>
-                                <th class="text-end"><?= t('Total', 'الإجمالي') ?></th>
-                                <th></th>
-                            </tr></thead>
-                            <tbody>
-                            <?php if (!$recent): ?>
-                                <tr><td colspan="5" class="text-center text-secondary py-4"><?= t('No orders yet.', 'مفيش طلبات لسه.') ?></td></tr>
-                            <?php endif; ?>
-                            <?php foreach ($recent as $order): ?>
+                            <thead>
                                 <tr>
-                                    <td dir="ltr" class="fw-bold"><?= e($order['order_no']) ?></td>
-                                    <td class="small text-secondary"><?= nice_date($order['created_at']) ?></td>
-                                    <td><span class="badge text-bg-<?= e(status_color($order['status'])) ?>"><?= e(status_label($order['status'])) ?></span></td>
-                                    <td class="text-end fw-bold"><?= money($order['total']) ?></td>
-                                    <td class="text-end"><a class="btn btn-sm btn-ghost" href="<?= e(url('account/order.php?id=' . (int)$order['id'])) ?>"><?= t('View', 'اعرض') ?></a></td>
+                                    <th><?= t('Order', 'الطلب') ?></th>
+                                    <th><?= t('Date', 'التاريخ') ?></th>
+                                    <th><?= t('Status', 'الحالة') ?></th>
+                                    <th class="text-end"><?= t('Total', 'الإجمالي') ?></th>
+                                    <th></th>
                                 </tr>
-                            <?php endforeach; ?>
+                            </thead>
+                            <tbody>
+                                <?php if (!$recent): ?>
+                                    <tr>
+                                        <td colspan="5" class="text-center text-secondary py-4"><?= t('No orders yet.', 'مفيش طلبات لسه.') ?></td>
+                                    </tr>
+                                <?php endif; ?>
+                                <?php foreach ($recent as $order): ?>
+                                    <tr>
+                                        <td dir="ltr" class="fw-bold"><?= e($order['order_no']) ?></td>
+                                        <td class="small text-secondary"><?= nice_date($order['created_at']) ?></td>
+                                        <td><span class="badge text-bg-<?= e(status_color($order['status'])) ?>"><?= e(status_label($order['status'])) ?></span></td>
+                                        <td class="text-end fw-bold"><?= money($order['total']) ?></td>
+                                        <td class="text-end"><a class="btn btn-sm btn-ghost" href="<?= e(url('account/order.php?id=' . (int)$order['id'])) ?>"><?= t('View', 'اعرض') ?></a></td>
+                                    </tr>
+                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
@@ -146,7 +153,9 @@ include __DIR__ . '/../includes/header.php';
                 <div class="row g-4">
                     <div class="col-md-6">
                         <div class="panel h-100">
-                            <div class="panel-head"><h2 class="h6 mb-0"><?= t('My details', 'بياناتي') ?></h2></div>
+                            <div class="panel-head">
+                                <h2 class="h6 mb-0"><?= t('My details', 'بياناتي') ?></h2>
+                            </div>
                             <div class="panel-body">
                                 <form method="post" action="<?= e(url('account/index.php')) ?>" novalidate>
                                     <input type="hidden" name="action" value="profile">
@@ -171,7 +180,9 @@ include __DIR__ . '/../includes/header.php';
                     </div>
                     <div class="col-md-6">
                         <div class="panel h-100">
-                            <div class="panel-head"><h2 class="h6 mb-0"><?= t('Change password', 'تغيير الباسورد') ?></h2></div>
+                            <div class="panel-head">
+                                <h2 class="h6 mb-0"><?= t('Change password', 'تغيير الباسورد') ?></h2>
+                            </div>
                             <div class="panel-body">
                                 <form method="post" action="<?= e(url('account/index.php')) ?>" novalidate>
                                     <input type="hidden" name="action" value="password">
