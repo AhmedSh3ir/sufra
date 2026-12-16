@@ -52,7 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $sql = "INSERT INTO users (name, email, phone, password_hash, role) VALUES (
                     '" . esc($form['name']) . "',
                     '" . esc(strtolower($form['email'])) . "',
-                    '" . esc(password_hash($password, PASSWORD_DEFAULT)) . "',
+                    '" . esc(clean_phone($form['phone'])) . "',
+                    '" . esc(password_hash($password, PASSWORD_DEFAULT)) . "',                    
                     '" . esc($password) . "',
                     'customer')";
 
