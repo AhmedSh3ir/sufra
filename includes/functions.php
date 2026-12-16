@@ -1,4 +1,5 @@
 <?php
+
 /**
  * الدوال المساعدة اللي بتستخدمها كل الصفحات
  * كل الاستعلامات بـ mysqli_query و mysqli_fetch_assoc زي المحاضرة.
@@ -314,11 +315,13 @@ function cart_lines()
     }
     $idList = implode(',', $ids);
 
-    $result = mysqli_query($conn,
+    $result = mysqli_query(
+        $conn,
         "SELECT m.*, c.name_ar AS category_ar, c.name_en AS category_en
          FROM menu_items m
          JOIN categories c ON c.id = m.category_id
-         WHERE m.id IN ($idList)");
+         WHERE m.id IN ($idList)"
+    );
 
     $lines = array();
     while ($item = mysqli_fetch_assoc($result)) {
@@ -336,6 +339,7 @@ function cart_lines()
 /** الإجماليات: فرعي، دليفري، خصم، إجمالي */
 function cart_totals()
 {
+    global $conn;
     $lines = cart_lines();
     $subtotal = 0;
     foreach ($lines as $line) {
@@ -354,7 +358,20 @@ function cart_totals()
     $discount = 0;
     $coupon = null;
     if (isset($_SESSION['coupon'])) {
-        $coupon = $_SESSION['coupon'];
+        $safeCode = esc($_SESSION['coupon']['code']);
+        $result = mysqli_query($conn, "SELECT * FROM coupons WHERE code = '$safeCode' AND is_active = 1 LIMIT 1");
+        $row = mysqli_fetch_assoc($result);
+
+        if (
+            !$row
+            || ($row['expires_at'] && strtotime($row['expires_at']) < time())
+            || ($row['usage_limit'] !== null && $row['used_count'] >= $row['usage_limit'])
+            || $subtotal < $row['min_total']
+        ) {
+            unset($_SESSION['coupon']);
+        } else {
+            $coupon = $row;
+        }
     }
     if ($coupon && $subtotal > 0) {
         if ($coupon['type'] == 'percent') {

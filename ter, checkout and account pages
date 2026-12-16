@@ -1,0 +1,57 @@
+warning: in the working copy of 'includes/functions.php', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/includes/functions.php b/includes/functions.php[m
+[1mindex 91ac604..006f18d 100644[m
+[1m--- a/includes/functions.php[m
+[1m+++ b/includes/functions.php[m
+[36m@@ -1,4 +1,5 @@[m
+ <?php[m
+[32m+[m
+ /**[m
+  * الدوال المساعدة اللي بتستخدمها كل الصفحات[m
+  * كل الاستعلامات بـ mysqli_query و mysqli_fetch_assoc زي المحاضرة.[m
+[36m@@ -314,11 +315,13 @@[m [mfunction cart_lines()[m
+     }[m
+     $idList = implode(',', $ids);[m
+ [m
+[31m-    $result = mysqli_query($conn,[m
+[32m+[m[32m    $result = mysqli_query([m
+[32m+[m[32m        $conn,[m
+         "SELECT m.*, c.name_ar AS category_ar, c.name_en AS category_en[m
+          FROM menu_items m[m
+          JOIN categories c ON c.id = m.category_id[m
+[31m-         WHERE m.id IN ($idList)");[m
+[32m+[m[32m         WHERE m.id IN ($idList)"[m
+[32m+[m[32m    );[m
+ [m
+     $lines = array();[m
+     while ($item = mysqli_fetch_assoc($result)) {[m
+[36m@@ -336,6 +339,7 @@[m [mfunction cart_lines()[m
+ /** الإجماليات: فرعي، دليفري، خصم، إجمالي */[m
+ function cart_totals()[m
+ {[m
+[32m+[m[32m    global $conn;[m
+     $lines = cart_lines();[m
+     $subtotal = 0;[m
+     foreach ($lines as $line) {[m
+[36m@@ -354,7 +358,20 @@[m [mfunction cart_totals()[m
+     $discount = 0;[m
+     $coupon = null;[m
+     if (isset($_SESSION['coupon'])) {[m
+[31m-        $coupon = $_SESSION['coupon'];[m
+[32m+[m[32m        $safeCode = esc($_SESSION['coupon']['code']);[m
+[32m+[m[32m        $result = mysqli_query($conn, "SELECT * FROM coupons WHERE code = '$safeCode' AND is_active = 1 LIMIT 1");[m
+[32m+[m[32m        $row = mysqli_fetch_assoc($result);[m
+[32m+[m
+[32m+[m[32m        if ([m
+[32m+[m[32m            !$row[m
+[32m+[m[32m            || ($row['expires_at'] && strtotime($row['expires_at']) < time())[m
+[32m+[m[32m            || ($row['usage_limit'] !== null && $row['used_count'] >= $row['usage_limit'])[m
+[32m+[m[32m            || $subtotal < $row['min_total'][m
+[32m+[m[32m        ) {[m
+[32m+[m[32m            unset($_SESSION['coupon']);[m
+[32m+[m[32m        } else {[m
+[32m+[m[32m            $coupon = $row;[m
+[32m+[m[32m        }[m
+     }[m
+     if ($coupon && $subtotal > 0) {[m
+         if ($coupon['type'] == 'percent') {[m
